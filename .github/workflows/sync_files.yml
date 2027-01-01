@@ -13,13 +13,13 @@ jobs:
       is_license_changed: ${{ steps.changed-files.outputs.license_any_changed }}
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
 
     - name: Get changed files
       id: changed-files
-      uses: tj-actions/changed-files@v41
+      uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
       with:
         files_yaml: |
           readme:
@@ -30,7 +30,7 @@ jobs:
   sync-readme:
     runs-on: ${{ matrix.platform == 'huggingface' && 'ubuntu-latest' || 'public' }}
     needs: detect-changes
-    if: needs.detect-changes.outputs.is_readme_changed == 'true' || needs.detect-changes.outputs.is_license_changed == 'true'
+    if: github.repository == '01-ai/Yi' && (needs.detect-changes.outputs.is_readme_changed == 'true' || needs.detect-changes.outputs.is_license_changed == 'true')
     strategy:
       matrix:
         platform:
@@ -49,8 +49,8 @@ jobs:
           - Yi-34B-Chat-4bits
           - Yi-34B-Chat-8bits
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "REPO=${{ matrix.platform == 'huggingface' && format('https://{0}:{1}@huggingface.co/01-ai/{2}', secrets.HF_USER, secrets.HF_TOKEN, matrix.repo) || (matrix.platform == 'modelscope' && format('http://oauth2:{0}@www.modelscope.cn/01ai/{1}.git', secrets.MODELSCOPE_TOKEN, matrix.repo) || format('https://oauth2:{0}@www.wisemodel.cn/01.AI/{1}.git', secrets.WISEMODEL_TOKEN, matrix.repo))}}" >> $GITHUB_ENV
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: echo "REPO=${{ matrix.platform == 'huggingface' && format('https://{0}:{1}@huggingface.co/01-ai/{2}', secrets.HF_USER, secrets.HF_TOKEN, matrix.repo) || (matrix.platform == 'modelscope' && format('http://oauth2:{0}@www.modelscope.cn/01ai/{1}.git', secrets.MODELSCOPE_TOKEN, matrix.repo) || format('https://oauth2:{0}@www.wisemodel.cn/01.AI/{1}.git', secrets.WISEMODEL_TOKEN, matrix.repo))}}" >> "$GITHUB_ENV"
       - run: GIT_LFS_SKIP_SMUDGE=1 git clone ${{ env.REPO }}
       - if: needs.detect-changes.outputs.is_readme_changed == 'true' && matrix.platform == 'huggingface'
         run: |

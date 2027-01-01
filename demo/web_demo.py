@@ -104,10 +104,8 @@ def main(args):
 <p align="center"><img src="https://raw.githubusercontent.com/01-ai/Yi/main/assets/img/Yi_logo_icon_light.svg" style="height: 80px"/><p>"""
         )
         gr.Markdown("""<center><font size=8>Yi-Chat Bot</center>""")
-        gr.Markdown(
-            """\
-<center><font size=3>This WebUI is based on Yi-Chat, developed by 01-AI.</center>"""
-        )
+        gr.Markdown("""\
+<center><font size=3>This WebUI is based on Yi-Chat, developed by 01-AI.</center>""")
         gr.Markdown(
             """\
 <center><font size=4>

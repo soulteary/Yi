@@ -16,7 +16,7 @@ jobs:
       ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && 'external' || 'internal' }}
     runs-on: oversea
     steps:
-      - run: true
+      - run: "true"
 
   build-docker-image:
     needs: authorize
@@ -25,14 +25,14 @@ jobs:
         runner: [public, oversea]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # try to create a tag
-      - uses: SebRollen/toml-action@v1.0.2
+      - uses: SebRollen/toml-action@b1b3628f55fc3a28208d4203ada8b737e9687876 # v1.2.0
         id: read_version
         with:
           file: "pyproject.toml"
           field: "tool.poetry.version"
-      - uses: rickstaa/action-create-tag@v1
+      - uses: rickstaa/action-create-tag@a1c7777fcb2fee4f19b0f283ba888afa11678b72 # v1.7.2
         id: "tag_create"
         if: (github.ref_name == github.event.repository.default_branch) && !contains(steps.read_version.outputs.value, '-')
         with:
@@ -40,11 +40,13 @@ jobs:
       # build & push docker image
       - name: Set proxy
         run: |
-          echo "http_proxy=$http_proxy" >> $GITHUB_ENV
-          echo "https_proxy=$https_proxy" >> $GITHUB_ENV
-          echo "no_proxy=$no_proxy" >> $GITHUB_ENV
+          {
+            echo "http_proxy=$http_proxy"
+            echo "https_proxy=$https_proxy"
+            echo "no_proxy=$no_proxy"
+          } >> "$GITHUB_ENV"
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         # with:
         #   driver-opts: |
         #     env.http_proxy=${{ env.http_proxy }}
@@ -52,7 +54,7 @@ jobs:
         #   buildkitd-flags: --debug
       - name: Extract docker meta
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: |
             ${{ matrix.runner == 'public' && format('{0}/ci/{1}', secrets.DEFAULT_REGISTRY, github.repository) || '' }}
@@ -70,31 +72,31 @@ jobs:
         run: |
           PRIMARY_TAG=$(echo '${{ steps.meta.outputs.tags }}' | head -n 1)
           echo "PRIMARY_TAG=$PRIMARY_TAG" >> "$GITHUB_OUTPUT"
-          echo "PRIMARY_TAG_SHORT=$(echo $PRIMARY_TAG | cut -d ':' -f1)" >> "$GITHUB_OUTPUT"
+          echo "PRIMARY_TAG_SHORT=${PRIMARY_TAG%:*}" >> "$GITHUB_OUTPUT"
       - name: Login to default container registry
         if: matrix.runner == 'public'
-        uses: docker/login-action@v2
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ secrets.DEFAULT_REGISTRY }}
           username: ${{ secrets.DEFAULT_REGISTRY_USER }}
           password: ${{ secrets.DEFAULT_REGISTRY_PASSWORD }}
       - name: Login to public container registry
         if: matrix.runner == 'public'
-        uses: docker/login-action@v2
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ secrets.PUBLIC_REGISTRY }}
           username: ${{ secrets.PUBLIC_REGISTRY_USER }}
           password: ${{ secrets.PUBLIC_REGISTRY_PASSWORD }}
       - name: Login to ghcr.io
         if: matrix.runner == 'oversea'
-        uses: docker/login-action@v2
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push
         id: build-image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           build-args: |
             REGISTRY=${{ matrix.runner == 'public' && format('{0}/ci', secrets.DEFAULT_REGISTRY) || 'nvcr.io'}}
